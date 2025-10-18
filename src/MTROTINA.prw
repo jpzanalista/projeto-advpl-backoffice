@@ -110,18 +110,176 @@ User Function U_MTROTINA()
     
     
     // ========================================
+    // CRIAÇÃO DO FORMULÁRIO
+    // ========================================
+    
+    // Instancia o objeto FWForm
+    oForm := FWForm():New()
+    
+    // Configura o título do formulário
+    oForm:SetTitle("Solicitação de Compra - Backoffice")
+    
+    // Define a estrutura de dados do formulário
+    oForm:SetStruct(oStruct)
+    
+    // Adiciona um grupo de campos
+    oForm:AddGroup(;
+        "GRP01",;                       // ID do grupo
+        "Dados da Solicitação",;        // Título do grupo
+        "",;                            // Subtítulo
+        2;                              // Número de colunas
+    )
+    
+    // Adiciona os campos ao grupo
+    
+    // Campo: Código do Produto
+    oForm:AddField(;
+        "GRP01",;                       // ID do grupo
+        "CODPROD",;                     // ID do campo
+        1,;                             // Ordem
+        {|| cCodProd },;                // Code-block GET
+        {|x| cCodProd := x },;          // Code-block SET
+        .T.;                            // Editável
+    )
+    
+    // Campo: Quantidade
+    oForm:AddField(;
+        "GRP01",;                       // ID do grupo
+        "QTD",;                         // ID do campo
+        2,;                             // Ordem
+        {|| nQtd },;                    // Code-block GET
+        {|x| nQtd := x },;              // Code-block SET
+        .T.;                            // Editável
+    )
+    
+    // Campo: Observação
+    oForm:AddField(;
+        "GRP01",;                       // ID do grupo
+        "OBS",;                         // ID do campo
+        3,;                             // Ordem
+        {|| cObs },;                    // Code-block GET
+        {|x| cObs := x },;              // Code-block SET
+        .T.;                            // Editável
+    )
+    
+    
+    // ========================================
+    // BOTÕES DE AÇÃO
+    // ========================================
+    
+    // Botão: Confirmar
+    oForm:AddButton(;
+        "Confirmar",;                   // Título do botão
+        {|| MTProcSol(@cCodProd, @nQtd, @cObs, @lRet, oForm) },;  // Code-block de ação
+        "Processar Solicitação",;       // Tooltip
+        ,;                              // Imagem
+        .T.;                            // Habilita o botão
+    )
+    
+    // Botão: Cancelar
+    oForm:AddButton(;
+        "Cancelar",;                    // Título do botão
+        {|| lRet := .F., oForm:DeActivate() },;  // Code-block de ação
+        "Cancelar Operação",;           // Tooltip
+        ,;                              // Imagem
+        .T.;                            // Habilita o botão
+    )
+    
+    
+    // ========================================
+    // ATIVAÇÃO DO FORMULÁRIO
+    // ========================================
+    
+    // Ativa o formulário (exibe na tela)
+    oForm:Activate()
+    
+Return lRet
+
+
+/*/{Protheus.doc} MTProcSol
+Processa a Solicitação de Compra
+
+Esta função é chamada quando o usuário clica no botão "Confirmar".
+Realiza as validações de negócio e processa os dados da solicitação.
+
+@type Static Function
+@author João Zanela
+@since 17/10/2025
+
+@param cCodProd, Character, Código do Produto
+@param nQtd, Numeric, Quantidade solicitada
+@param cObs, Character, Observações
+@param lRet, Logical, Variável de retorno (passada por referência)
+@param oForm, Object, Objeto do formulário
+
+@return Nil
+
+/*/
+Static Function MTProcSol(cCodProd, nQtd, cObs, lRet, oForm)
+    
+    Local lValido := .T.  // Controle de validação
+    
+    
+    // ========================================
+    // VALIDAÇÕES DE ENTRADA
+    // ========================================
+    
+    // Validação 1: Campo Obrigatório - Código do Produto
+    If Empty(AllTrim(cCodProd))
+        FWAlertError(;
+            "O campo 'Código do Produto' é obrigatório!" + CRLF + CRLF +;
+            "Por favor, informe o código do produto antes de confirmar.",;
+            "Validação - Campo Obrigatório";
+        )
+        lValido := .F.
+    EndIf
+    
+    // Se a primeira validação falhou, não continua
+    If !lValido
+        Return Nil
+    EndIf
+    
+    
+    // Validação 2: Quantidade deve ser maior que zero
+    If nQtd <= 0
+        FWAlertError(;
+            "A quantidade deve ser maior que zero!" + CRLF + CRLF +;
+            "Quantidade informada: " + cValToChar(nQtd) + CRLF +;
+            "Por favor, informe uma quantidade válida.",;
+            "Validação - Quantidade Inválida";
+        )
+        lValido := .F.
+    EndIf
+    
+    // Se a validação de quantidade falhou, não continua
+    If !lValido
+        Return Nil
+    EndIf
+    
+    
+    // ========================================
     // ÁREA DE DESENVOLVIMENTO
     // ========================================
     // Próximas fases implementarão:
-    // - Instanciação do formulário FWForm
-    // - Configuração de grupos de campos
-    // - Validações de entrada
-    // - Regras de negócio
+    // - Regras de negócio específicas
     // - Processamento de dados
+    // - Mensagens de confirmação
     // ========================================
     
-    // Mensagem temporária indicando estrutura criada
-    FWAlertInfo("Estrutura de dados criada com " + cValToChar(Len(oStruct:GetFields())) + " campos!", "U_MTROTINA - Fase 2")
+    // Mensagem temporária de sucesso nas validações
+    FWAlertSuccess(;
+        "Validações concluídas com sucesso!" + CRLF + CRLF +;
+        "Código: " + AllTrim(cCodProd) + CRLF +;
+        "Quantidade: " + cValToChar(nQtd) + CRLF +;
+        "Próxima fase: Regras de Negócio.",;
+        "Validação - OK";
+    )
     
-Return lRet
+    // Define retorno como sucesso
+    lRet := .T.
+    
+    // Fecha o formulário
+    oForm:DeActivate()
+    
+Return Nil
 
