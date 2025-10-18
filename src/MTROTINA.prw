@@ -297,23 +297,58 @@ Static Function MTProcSol(cCodProd, nQtd, cObs, lRet, oForm)
     
     
     // ========================================
-    // ÁREA DE DESENVOLVIMENTO
-    // ========================================
-    // Próximas fases implementarão:
-    // - Processamento de dados
-    // - Gravação simulada
-    // - Mensagens de confirmação final
+    // PROCESSAMENTO DA SOLICITAÇÃO
     // ========================================
     
-    // Mensagem temporária de sucesso
-    FWAlertSuccess(;
-        "Validações e Regras de Negócio OK!" + CRLF + CRLF +;
-        "Código: " + AllTrim(cCodProd) + CRLF +;
-        "Quantidade: " + cValToChar(nQtd) + CRLF +;
-        "Observação: " + AllTrim(cObs) + CRLF + CRLF +;
-        "Próxima fase: Processamento Final.",;
-        "Pronto para Processar";
+    // Inicia o processamento
+    FWMsgRun(,;
+        {|| MTGravaSol(cCodProd, nQtd, cObs) },;
+        "Processando",;
+        "Aguarde, processando solicitação de compra...";
     )
+    
+    
+    // ========================================
+    // CONFIRMAÇÃO E RESUMO
+    // ========================================
+    
+    // Monta mensagem de sucesso com resumo completo
+    Local cMsgSucesso := ""
+    
+    cMsgSucesso += "╔═══════════════════════════════════════╗" + CRLF
+    cMsgSucesso += "║  SOLICITAÇÃO PROCESSADA COM SUCESSO!  ║" + CRLF
+    cMsgSucesso += "╚═══════════════════════════════════════╝" + CRLF + CRLF
+    
+    cMsgSucesso += "RESUMO DA SOLICITAÇÃO:" + CRLF
+    cMsgSucesso += Replicate("─", 45) + CRLF + CRLF
+    
+    cMsgSucesso += "► Código do Produto:" + CRLF
+    cMsgSucesso += "  " + AllTrim(cCodProd) + CRLF + CRLF
+    
+    cMsgSucesso += "► Quantidade Solicitada:" + CRLF
+    cMsgSucesso += "  " + cValToChar(nQtd) + " unidades" + CRLF + CRLF
+    
+    If !Empty(AllTrim(cObs))
+        cMsgSucesso += "► Observações:" + CRLF
+        cMsgSucesso += "  " + AllTrim(cObs) + CRLF + CRLF
+    EndIf
+    
+    cMsgSucesso += Replicate("─", 45) + CRLF + CRLF
+    
+    cMsgSucesso += "DATA/HORA: " + DtoC(Date()) + " às " + Time() + CRLF
+    cMsgSucesso += "USUÁRIO: " + cUserName + CRLF + CRLF
+    
+    cMsgSucesso += "A solicitação foi registrada no sistema e" + CRLF
+    cMsgSucesso += "está disponível para processamento pelo" + CRLF
+    cMsgSucesso += "setor de compras." + CRLF
+    
+    // Exibe mensagem de sucesso
+    FWAlertSuccess(cMsgSucesso, "Processamento Concluído")
+    
+    
+    // ========================================
+    // FINALIZAÇÃO
+    // ========================================
     
     // Define retorno como sucesso
     lRet := .T.
@@ -322,4 +357,55 @@ Static Function MTProcSol(cCodProd, nQtd, cObs, lRet, oForm)
     oForm:DeActivate()
     
 Return Nil
+
+
+/*/{Protheus.doc} MTGravaSol
+Simula a gravação da Solicitação de Compra
+
+Esta função simula o processo de gravação dos dados da solicitação
+no banco de dados. Em um ambiente real, aqui seriam executadas as
+rotinas de gravação nas tabelas do Protheus (SC1, por exemplo).
+
+@type Static Function
+@author João Zanela
+@since 17/10/2025
+
+@param cCodProd, Character, Código do Produto
+@param nQtd, Numeric, Quantidade solicitada
+@param cObs, Character, Observações
+
+@return Logical, .T. se gravado com sucesso
+
+/*/
+Static Function MTGravaSol(cCodProd, nQtd, cObs)
+    
+    Local lGravou := .T.
+    
+    // ========================================
+    // SIMULAÇÃO DE GRAVAÇÃO
+    // ========================================
+    // Em um ambiente real, aqui seriam executadas:
+    // - RecLock() na tabela SC1 (Solicitação de Compra)
+    // - Preenchimento dos campos
+    // - MsUnlock()
+    // - Commit da transação
+    // ========================================
+    
+    // Simula tempo de processamento
+    Sleep(1000)  // 1 segundo
+    
+    // Log simulado (em produção, usar ConOut() ou FWLogMsg())
+    ConOut(Replicate("=", 60))
+    ConOut("ROTINA: U_MTROTINA - Solicitação de Compra")
+    ConOut(Replicate("=", 60))
+    ConOut("Data/Hora.: " + DtoC(Date()) + " " + Time())
+    ConOut("Usuário...: " + cUserName)
+    ConOut("Produto...: " + AllTrim(cCodProd))
+    ConOut("Quantidade: " + cValToChar(nQtd))
+    ConOut("Observação: " + AllTrim(cObs))
+    ConOut(Replicate("=", 60))
+    ConOut("STATUS: Processado com sucesso!")
+    ConOut(Replicate("=", 60))
+    
+Return lGravou
 
