@@ -1,0 +1,55 @@
+# ================================================
+# TOTVS PROTHEUS - AdvPL Project
+# ================================================
+
+# Arquivos compilados do Protheus
+*.apo
+*.ppo
+*.apm
+*.ppm
+*.aph
+*.pph
+
+# Arquivos temporários do AppServer
+*.log
+*.tmp
+*.temp
+*.bak
+*.old
+
+# Diretórios do Protheus
+/appserver/
+/data/
+/system/
+/includes/
+/dictionary/
+
+# Arquivos de configuração local
+appserver.ini
+*.ini.bak
+
+# IDEs e Editores
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Sistema Operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs e temporários
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Ambiente de desenvolvimento
+.env
+.env.local
+.env.*.local
+
+
