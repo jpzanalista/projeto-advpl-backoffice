@@ -258,21 +258,61 @@ Static Function MTProcSol(cCodProd, nQtd, cObs, lRet, oForm)
     
     
     // ========================================
+    // REGRAS DE NEGÓCIO
+    // ========================================
+    
+    // RN002: Alerta para quantidade elevada (> 100 unidades)
+    If nQtd > 100
+        
+        // Exibe alerta e solicita confirmação do usuário
+        If !FWAlertYesNo(;
+            "ATENÇÃO: Quantidade elevada detectada!" + CRLF + CRLF +;
+            "Produto: " + AllTrim(cCodProd) + CRLF +;
+            "Quantidade solicitada: " + cValToChar(nQtd) + " unidades" + CRLF + CRLF +;
+            "Quantidades acima de 100 unidades requerem confirmação adicional." + CRLF +;
+            "Esta solicitação pode estar sujeita a aprovação gerencial." + CRLF + CRLF +;
+            "Deseja realmente continuar com esta solicitação?",;
+            "Regra de Negócio - Quantidade Elevada";
+        )
+            // Usuário escolheu NÃO continuar
+            FWAlertInfo(;
+                "Operação cancelada pelo usuário." + CRLF + CRLF +;
+                "A solicitação de compra NÃO foi processada." + CRLF +;
+                "Você pode ajustar a quantidade e tentar novamente.",;
+                "Operação Cancelada";
+            )
+            
+            // Não fecha o formulário, permite editar
+            Return Nil
+        Else
+            // Usuário confirmou, registra a confirmação
+            FWAlertInfo(;
+                "Quantidade elevada confirmada pelo usuário." + CRLF + CRLF +;
+                "A solicitação será processada normalmente.",;
+                "Confirmação Registrada";
+            )
+        EndIf
+        
+    EndIf
+    
+    
+    // ========================================
     // ÁREA DE DESENVOLVIMENTO
     // ========================================
     // Próximas fases implementarão:
-    // - Regras de negócio específicas
     // - Processamento de dados
-    // - Mensagens de confirmação
+    // - Gravação simulada
+    // - Mensagens de confirmação final
     // ========================================
     
-    // Mensagem temporária de sucesso nas validações
+    // Mensagem temporária de sucesso
     FWAlertSuccess(;
-        "Validações concluídas com sucesso!" + CRLF + CRLF +;
+        "Validações e Regras de Negócio OK!" + CRLF + CRLF +;
         "Código: " + AllTrim(cCodProd) + CRLF +;
         "Quantidade: " + cValToChar(nQtd) + CRLF +;
-        "Próxima fase: Regras de Negócio.",;
-        "Validação - OK";
+        "Observação: " + AllTrim(cObs) + CRLF + CRLF +;
+        "Próxima fase: Processamento Final.",;
+        "Pronto para Processar";
     )
     
     // Define retorno como sucesso
