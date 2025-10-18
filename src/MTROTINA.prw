@@ -10,9 +10,19 @@ obrigatórios e regras de negócio específicas do módulo Backoffice.
 
 Funcionalidades:
 - Interface moderna com FWForm
-- Validação de campos obrigatórios
-- Regras de negócio para quantidade
+- Validação de campos obrigatórios (RN001)
+- Regras de negócio para quantidade elevada (RN002)
 - Processamento simulado de solicitação
+- Feedback visual completo ao usuário
+- Logs detalhados no console
+
+Fluxo de Execução:
+1. Exibição do formulário com campos editáveis
+2. Captura dos dados do usuário
+3. Validação de campos obrigatórios
+4. Aplicação de regras de negócio
+5. Processamento e gravação simulada
+6. Confirmação com resumo detalhado
 
 @type User Function
 @author João Zanela
@@ -22,9 +32,11 @@ Funcionalidades:
 @return Logical, .T. se processado com sucesso, .F. caso contrário
 
 @example
+// Executar a rotina via console ou menu
 U_MTROTINA()
 
 @see https://tdn.totvs.com/x/PJRZDQ (FWForm)
+@see https://tdn.totvs.com/x/Q4BUDQ (Boas Práticas AdvPL)
 /*/
 User Function U_MTROTINA()
     
@@ -223,8 +235,10 @@ Static Function MTProcSol(cCodProd, nQtd, cObs, lRet, oForm)
     // ========================================
     // VALIDAÇÕES DE ENTRADA
     // ========================================
+    // Implementa as regras de validação obrigatórias antes do processamento.
+    // Cada validação exibe mensagem de erro específica e interrompe o fluxo.
     
-    // Validação 1: Campo Obrigatório - Código do Produto
+    // RN001 - Validação: Campo Obrigatório - Código do Produto
     If Empty(AllTrim(cCodProd))
         FWAlertError(;
             "O campo 'Código do Produto' é obrigatório!" + CRLF + CRLF +;
@@ -240,7 +254,7 @@ Static Function MTProcSol(cCodProd, nQtd, cObs, lRet, oForm)
     EndIf
     
     
-    // Validação 2: Quantidade deve ser maior que zero
+    // RN001 - Validação: Quantidade deve ser maior que zero
     If nQtd <= 0
         FWAlertError(;
             "A quantidade deve ser maior que zero!" + CRLF + CRLF +;
@@ -260,8 +274,11 @@ Static Function MTProcSol(cCodProd, nQtd, cObs, lRet, oForm)
     // ========================================
     // REGRAS DE NEGÓCIO
     // ========================================
+    // Aplica regras específicas do módulo Backoffice.
+    // Permite que o usuário tome decisões informadas sobre a solicitação.
     
-    // RN002: Alerta para quantidade elevada (> 100 unidades)
+    // RN002 - Regra: Alerta para quantidade elevada (> 100 unidades)
+    // Solicita confirmação adicional para quantidades que podem requerer aprovação gerencial
     If nQtd > 100
         
         // Exibe alerta e solicita confirmação do usuário
@@ -299,8 +316,10 @@ Static Function MTProcSol(cCodProd, nQtd, cObs, lRet, oForm)
     // ========================================
     // PROCESSAMENTO DA SOLICITAÇÃO
     // ========================================
+    // Após todas as validações e regras, processa a solicitação.
+    // Usa FWMsgRun para exibir mensagem de aguarde durante o processamento.
     
-    // Inicia o processamento
+    // Inicia o processamento com feedback visual
     FWMsgRun(,;
         {|| MTGravaSol(cCodProd, nQtd, cObs) },;
         "Processando",;
@@ -311,6 +330,8 @@ Static Function MTProcSol(cCodProd, nQtd, cObs, lRet, oForm)
     // ========================================
     // CONFIRMAÇÃO E RESUMO
     // ========================================
+    // Exibe mensagem formatada com todos os dados processados.
+    // Fornece feedback completo ao usuário sobre a operação realizada.
     
     // Monta mensagem de sucesso com resumo completo
     Local cMsgSucesso := ""
